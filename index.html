@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ps">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Braille Coder & Decoder</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: myfont;
+      src: url('Bahij Mitra-Bold (2).ttf');
+    }
+
+    * {
+      font-family: myfont, sans-serif;
+      transition: all 0.3s ease-in-out;
+    }
+
+    body {
+      background: linear-gradient(120deg, #e0f7fa, #ffffff);
+      min-height: 100vh;
+      padding-bottom: 30px;
+    }
+
+    /* Loader Animation */
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(120deg, #0d6efd, #6c757d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 1s ease-out, visibility 1s ease-out;
+    }
+
+    .loader-content h1 {
+      color: white;
+      font-size: 2.5rem;
+      animation: pulse 1.5s infinite;
+      text-align: center;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    #loader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .header {
+      background-color: #0d6efd;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .container {
+      margin-top: 30px;
+      max-width: 1300px;
+    }
+
+    .card {
+      border: none;
+      border-radius: 20px;
+    }
+
+    .card-header {
+      border-radius: 20px 20px 0 0;
+    }
+
+    .card-body {
+      border-radius: 0 0 20px 20px;
+      background-color: #ffffff;
+    }
+
+    .btn {
+      border-radius: 30px;
+      padding: 10px 20px;
+      font-weight: bold;
+    }
+
+    .btn-primary {
+      background-color: #0d6efd;
+      border-color: #0d6efd;
+    }
+
+    .btn-primary:hover {
+      background-color: #0b5ed7;
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      border-color: #6c757d;
+    }
+
+    .btn-success {
+      background-color: #198754;
+      border-color: #198754;
+    }
+
+    .braille-output {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 22px;
+      direction: rtl;
+      background: #f1f3f5;
+      padding: 10px 15px;
+      border-radius: 10px;
+      min-height: 100px;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+
+    textarea {
+      resize: none;
+      border-radius: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 24px;
+      }
+      .card-header h4 {
+        font-size: 18px;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableArea, #printableArea * {
+        visibility: visible;
+      }
+      #printableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    }
+  </style>
+</head>
+
+<body dir="rtl">
+  <!-- Loader Animation -->
+  <div id="loader">
+    <div class="loader-content">
+      <h1>موږ باید د ړندو تعلیم ته اهمیت ورکړو</h1>
+    </div>
+  </div>
+
+  <div class="header">
+    <h1>د برېل يا د ړندو ژباړن</h1>
+  </div>
+
+  <div class="container" id="printableArea">
+    <div class="row gy-4">
+      <div class="col-md-6">
+        <div class="card shadow">
+          <div class="card-header bg-primary text-white">
+            <h4>ليکنه برېل ته اړول</h4>
+          </div>
+          <div class="card-body">
+            <form id="encodeForm">
+              <label for="textInput" class="form-label">ليکنه وارده کړئ</label>
+              <textarea id="textInput" class="form-control" rows="5" placeholder="متن وارد کړئ"></textarea>
+              <button type="submit" class="btn btn-primary mt-3 w-100">برېل ته واړوئ</button>
+            </form>
+            <div class="mt-4">
+              <h5>برېل ژباړه</h5>
+              <div id="brailleOutput" class="braille-output"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow">
+          <div class="card-header bg-primary text-white">
+            <h4>برېل عام فهمه پښتو ته اړول</h4>
+          </div>
+          <div class="card-body">
+            <form id="decodeForm">
+              <label for="brailleInput" class="form-label">د برېل متن وارد کړئ</label>
+              <textarea id="brailleInput" class="form-control" rows="5" placeholder="برېل متن وارد کړئ"></textarea>
+              <button type="submit" class="btn btn-primary mt-3 w-100">پښتو ته واړوئ</button>
+            </form>
+            <div class="mt-4">
+              <h5>پښتو ژباړه</h5>
+              <div id="textOutput" class="braille-output"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-4 gy-4">
+      <div class="col-md-12">
+        <div class="card shadow">
+          <div class="card-header bg-success text-white">
+            <h4>د فايل څخه متن راوړئ</h4>
+          </div>
+          <div class="card-body">
+            <input type="file" id="fileInput" class="form-control mb-3" accept=".docx,.pdf">
+            <div id="fileOutput" class="braille-output"></div>
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+              <button onclick="translateFileToBraille()" class="btn btn-primary">فايل برېل ته واړوئ</button>
+              <button onclick="translateFileToPashto()" class="btn btn-secondary">فايل پښتو ته واړوئ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col text-center">
+        <button onclick="printContent()" class="btn btn-success btn-lg">فقط متن چاپ کړئ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+  <script>
+    // Loader
+    window.addEventListener('load', () => {
+      const loader = document.getElementById('loader');
+      setTimeout(() => {
+        loader.classList.add('fade-out');
+      }, 2500);
+    });
+
+    const brailleMap = {
+      'ا': '⠁', 'آ': '⠡', 'أ': '⠃', 'إ': '⠄', 'ب': '⠅', 'ت': '⠆', 'ث': '⠇',
+      'ج': '⠈', 'ح': '⠉', 'خ': '⠊', 'د': '⠋', 'ذ': '⠌', 'ر': '⠍', 'ز': '⠎',
+      'س': '⠏', 'ش': '⠐', 'ص': '⠑', 'ض': '⠒', 'ط': '⠓', 'ظ': '⠔', 'ع': '⠕',
+      'غ': '⠖', 'ف': '⠗', 'ق': '⠘', 'ک': '⠙', 'ل': '⠛', 'م': '⠜', 'ن': '⠝',
+      'ه': '⠞', 'و': '⠟', 'ؤ': '⠠', 'ي': '⠡', 'ی': '⠣',
+      'پ': '⠤', 'ځ': '⠥', 'چ': '⠦', 'څ': '⠧', 'ټ': '⠨', 'ډ': '⠩', 'ړ': '⠪',
+      'ژ': '⠫', 'ښ': '⠬', 'ڼ': '⠭', 'ګ': '⠮', 'گ': '⠯', 'ې': '⠰', 'ۍ': '⠱',
+      'ئ': '⠲', 'ږ': '⠳', 'لا': '⠴', ' ': '⠿'
+    };
+    const reverseBrailleMap = Object.fromEntries(Object.entries(brailleMap).map(([k, v]) => [v, k]));
+
+    function translateToBraille(text) {
+      return text.split('').map(char => brailleMap[char] || char).join('');
+    }
+
+    document.getElementById('encodeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const textInput = document.getElementById('textInput').value;
+      if (!/^[\u0600-\u06FF\s\.,!?،؛]+$/.test(textInput)) {
+        alert('مهرباني وکړئ يوازې پښتو حروف او د ليک سمبولونه استعمال کړئ.');
+        return;
+      }
+      document.getElementById('brailleOutput').textContent = translateToBraille(textInput);
+    });
+
+    document.getElementById('decodeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const brailleInput = document.getElementById('brailleInput').value;
+      if (!/^[\u2800-\u28FF\s]+$/.test(brailleInput)) {
+        alert('يوازې برېل سمبولونه وليکئ.');
+        return;
+      }
+      document.getElementById('textOutput').textContent = brailleInput.split('').map(char => reverseBrailleMap[char] || char).join('');
+    });
+
+    document.getElementById('fileInput').addEventListener('change', function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function () {
+        if (file.type === "application/pdf") {
+          const pdfData = new Uint8Array(this.result);
+          pdfjsLib.getDocument({ data: pdfData }).promise.then(pdf => {
+            pdf.getPage(1).then(page => {
+              page.getTextContent().then(textContent => {
+                const text = textContent.items.map(item => item.str).join('');
+                document.getElementById('fileOutput').textContent = text;
+              });
+            });
+          });
+        } else if (file.type.includes("wordprocessingml")) {
+          mammoth.extractRawText({ arrayBuffer: this.result }).then(result => {
+            document.getElementById('fileOutput').textContent = result.value;
+          });
+        } else {
+          alert("مهرباني وکړئ يوازې PDF يا Word فايل انتخاب کړئ.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function translateFileToBraille() {
+      const text = document.getElementById('fileOutput').textContent.trim();
+      document.getElementById('fileOutput').textContent = translateToBraille(text);
+    }
+
+    function translateFileToPashto() {
+      const braille = document.getElementById('fileOutput').textContent.trim();
+      document.getElementById('fileOutput').textContent = braille.split('').map(char => reverseBrailleMap[char] || char).join('');
+    }
+
+    function printContent() {
+      window.print();
+    }
+  </script>
+</body>
+</html>
